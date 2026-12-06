@@ -578,6 +578,13 @@
       refreshAllViews();
     }
 
+    function deleteReport(id) {
+      if (!isSupervisorMode) return;
+      if (!confirm('Hapus catatan laporan ini dari daftar portal?')) return;
+      var updated = getReports().filter(function(r) { return r.id !== id; });
+      saveReports(updated);
+    }
+
     function toggleSidebar() {
       document.getElementById('sidebar').classList.toggle('-translate-x-full');
       document.getElementById('mobileBackdrop').classList.toggle('hidden');
@@ -677,6 +684,7 @@
           '<td class="py-3.5 px-4 text-right space-x-1">' +
             '<button type="button" onclick="openDetailModal(\'' + r.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] cursor-pointer">Periksa</button>' +
             (isSupervisorMode ? '<button type="button" onclick="downloadSchoolPacket(\'' + r.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px] cursor-pointer">Unduh</button>' : '') +
+            (isSupervisorMode ? '<button type="button" onclick="deleteReport(\'' + r.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-[11px] cursor-pointer">Hapus</button>' : '') +
           '</td>' +
         '</tr>';
       }).join('');
@@ -721,6 +729,7 @@
           '<td class="py-3.5 px-4 text-right space-x-1">' +
             '<button type="button" onclick="openDetailModal(\'' + r.id + '\')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] cursor-pointer">Periksa</button>' +
             (isSupervisorMode ? '<button type="button" onclick="downloadSchoolPacket(\'' + r.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px] cursor-pointer">Unduh</button>' : '') +
+            (isSupervisorMode ? '<button type="button" onclick="deleteReport(\'' + r.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-[11px] cursor-pointer">Hapus</button>' : '') +
           '</td>' +
         '</tr>';
       }).join('');
@@ -872,7 +881,10 @@
               '<button type="button" onclick="updateReportStatus(\'' + r.id + '\', \'Terverifikasi\')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Verifikasi</button>' +
               '<button type="button" onclick="updateReportStatus(\'' + r.id + '\', \'Perlu Revisi\')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold cursor-pointer">Minta Revisi</button>' +
             '</div>' +
-            '<button type="button" onclick="downloadSchoolPacket(\'' + r.id + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold cursor-pointer">Unduh Paket Pengawas</button>' +
+            '<div class="flex gap-2">' +
+              '<button type="button" onclick="downloadSchoolPacket(\'' + r.id + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold cursor-pointer">Unduh Paket Pengawas</button>' +
+              '<button type="button" onclick="deleteReport(\'' + r.id + '\'); closeDetailModal();" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">Hapus</button>' +
+            '</div>' +
           '</div>' : '');
 
       document.getElementById('detailModal').classList.remove('hidden');
