@@ -159,6 +159,9 @@
                 <button type="button" onclick="openUploadModal()" class="px-4 py-2.5 rounded-xl bg-white text-emerald-900 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition cursor-pointer">
                   Kirim Laporan Sekarang (Kepsek)
                 </button>
+                <button type="button" onclick="syncReportsFromDrive(true)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+                  Sinkronkan Data Drive
+                </button>
                 <button type="button" onclick="exportAllReportsCSV()" class="supervisor-only hidden px-4 py-2.5 rounded-xl bg-emerald-600/40 hover:bg-emerald-600/60 border border-emerald-400/30 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
                   Unduh Rekap Pengawas (Excel/CSV)
                 </button>
@@ -278,6 +281,7 @@
               <button type="button" onclick="setMonevFilter('TKA')" id="tab-TKA" class="monev-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">TKA</button>
             </div>
             <div class="flex items-center gap-2">
+              <button type="button" onclick="syncReportsFromDrive(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Sinkronkan</button>
               <button type="button" onclick="exportAllReportsCSV()" class="supervisor-only hidden px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">Unduh Rekap (.CSV)</button>
               <button type="button" onclick="openUploadModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer">+ Unggah Laporan</button>
             </div>
@@ -501,31 +505,100 @@
     ];
 
     const GAS_CODE_TEMPLATE = [
+      'var ROOT_FOLDER_NAME = "Laporan Kepengawasan - Taufiq Sutanto";',
+      'var REKAP_SHEET_NAME = "Rekap_Laporan_Kepengawasan";',
+      '',
       'function doPost(e) {',
       '  try {',
       '    var data = JSON.parse(e.postData.contents);',
-      '    var root = getOrCreateFolder_(DriveApp.getRootFolder(), "Laporan Kepengawasan - Taufiq Sutanto");',
-      '    var kat = getOrCreateFolder_(root, data.kategori || "UMUM");',
-      '    var kec = getOrCreateFolder_(kat, "Kec. " + (data.kecamatan || "Wilayah Binaan"));',
-      '    var skl = getOrCreateFolder_(kec, data.namaSekolah || "Sekolah");',
-      '    var saved = [];',
+      '    var rootFolder = getOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);',
+      '    var kategoriFolder = getOrCreateFolder_(rootFolder, data.kategori || "UMUM");',
+      '    var kecamatanFolder = getOrCreateFolder_(kategoriFolder, "Kec. " + (data.kecamatan || "Wilayah Binaan"));',
+      '    var sekolahFolder = getOrCreateFolder_(kecamatanFolder, data.namaSekolah || "Sekolah");',
+      '    var savedFiles = [];',
       '    if (data.files && data.files.length > 0) {',
       '      for (var i = 0; i < data.files.length; i++) {',
       '        var f = data.files[i];',
-      '        var blob = Utilities.newBlob(Utilities.base64Decode(f.base64), f.mimeType || "application/octet-stream", f.name);',
-      '        var file = skl.createFile(blob);',
-      '        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);',
-      '        saved.push({ name: f.name, size: f.size, type: f.type, driveUrl: file.getUrl() });',
+      '        var decoded = Utilities.base64Decode(f.base64);',
+      '        var blob = Utilities.newBlob(decoded, f.mimeType || "application/octet-stream", f.name);',
+      '        var driveFile = sekolahFolder.createFile(blob);',
+      '        driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);',
+      '        savedFiles.push({ name: f.name, size: f.size, type: f.type, driveUrl: driveFile.getUrl() });',
       '      }',
       '    }',
-      '    return ContentService.createTextOutput(JSON.stringify({ status: "success", folderUrl: skl.getUrl(), files: saved })).setMimeType(ContentService.MimeType.JSON);',
+      '    var reportItem = {',
+      '      id: data.id || ("REP-" + Date.now()),',
+      '      tanggal: data.tanggal || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm"),',
+      '      kategori: data.kategori || "SAS",',
+      '      kecamatan: data.kecamatan || "Semendawai Suku III",',
+      '      namaSekolah: data.namaSekolah || "",',
+      '      kepalaSekolah: data.kepalaSekolah || "",',
+      '      catatan: data.catatan || "-",',
+      '      status: data.status || "Menunggu Verifikasi",',
+      '      folderUrl: sekolahFolder.getUrl(),',
+      '      files: savedFiles',
+      '    };',
+      '    appendReportToSheet_(rootFolder, reportItem);',
+      '    return ContentService.createTextOutput(JSON.stringify({ status: "success", folderUrl: sekolahFolder.getUrl(), files: savedFiles, report: reportItem })).setMimeType(ContentService.MimeType.JSON);',
       '  } catch (err) {',
       '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);',
       '  }',
       '}',
+      '',
+      'function doGet(e) {',
+      '  try {',
+      '    var reports = readReportsFromSheet_();',
+      '    return ContentService.createTextOutput(JSON.stringify({ status: "success", reports: reports })).setMimeType(ContentService.MimeType.JSON);',
+      '  } catch (err) {',
+      '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString(), reports: [] })).setMimeType(ContentService.MimeType.JSON);',
+      '  }',
+      '}',
+      '',
       'function getOrCreateFolder_(parent, name) {',
-      '  var list = parent.getFoldersByName(name);',
-      '  return list.hasNext() ? list.next() : parent.createFolder(name);',
+      '  var folders = parent.getFoldersByName(name);',
+      '  return folders.hasNext() ? folders.next() : parent.createFolder(name);',
+      '}',
+      '',
+      'function getOrCreateRekapSheet_(rootFolder) {',
+      '  var props = PropertiesService.getScriptProperties();',
+      '  var sheetId = props.getProperty("REKAP_SHEET_ID");',
+      '  var ss = null;',
+      '  if (sheetId) { try { ss = SpreadsheetApp.openById(sheetId); } catch (err) { ss = null; } }',
+      '  if (!ss) {',
+      '    var existing = rootFolder.getFilesByName(REKAP_SHEET_NAME);',
+      '    if (existing.hasNext()) { ss = SpreadsheetApp.openById(existing.next().getId()); }',
+      '    else { ss = SpreadsheetApp.create(REKAP_SHEET_NAME); DriveApp.getFileById(ss.getId()).moveTo(rootFolder); }',
+      '    props.setProperty("REKAP_SHEET_ID", ss.getId());',
+      '  }',
+      '  var sheet = ss.getSheets()[0];',
+      '  if (sheet.getLastRow() === 0) {',
+      '    sheet.appendRow(["ID", "Tanggal", "Kategori", "Kecamatan", "Sekolah", "Kepala Sekolah", "Status", "Catatan", "Folder Drive", "Berkas JSON"]);',
+      '  }',
+      '  return sheet;',
+      '}',
+      '',
+      'function appendReportToSheet_(rootFolder, item) {',
+      '  var sheet = getOrCreateRekapSheet_(rootFolder);',
+      '  sheet.appendRow([item.id, item.tanggal, item.kategori, item.kecamatan, item.namaSekolah, item.kepalaSekolah, item.status, item.catatan, item.folderUrl || "", JSON.stringify(item.files || [])]);',
+      '}',
+      '',
+      'function readReportsFromSheet_() {',
+      '  var props = PropertiesService.getScriptProperties();',
+      '  var sheetId = props.getProperty("REKAP_SHEET_ID");',
+      '  if (!sheetId) return [];',
+      '  var ss = SpreadsheetApp.openById(sheetId);',
+      '  var sheet = ss.getSheets()[0];',
+      '  var lastRow = sheet.getLastRow();',
+      '  if (lastRow < 2) return [];',
+      '  var values = sheet.getRange(2, 1, lastRow - 1, 10).getValues();',
+      '  var list = [];',
+      '  for (var i = values.length - 1; i >= 0; i--) {',
+      '    var row = values[i];',
+      '    var parsedFiles = [];',
+      '    try { parsedFiles = JSON.parse(row[9] || "[]"); } catch (err) { parsedFiles = []; }',
+      '    list.push({ id: String(row[0] || ""), tanggal: String(row[1] || ""), kategori: String(row[2] || "SAS"), kecamatan: String(row[3] || ""), namaSekolah: String(row[4] || ""), kepalaSekolah: String(row[5] || ""), status: String(row[6] || "Menunggu Verifikasi"), catatan: String(row[7] || "-"), folderUrl: String(row[8] || ""), files: parsedFiles });',
+      '  }',
+      '  return list;',
       '}'
     ].join('\n');
 
@@ -583,6 +656,35 @@
       if (!confirm('Hapus catatan laporan ini dari daftar portal?')) return;
       var updated = getReports().filter(function(r) { return r.id !== id; });
       saveReports(updated);
+    }
+
+    async function syncReportsFromDrive(showNotice) {
+      var gasUrl = '';
+      try { gasUrl = localStorage.getItem('okutimur_gas_url') || ''; } catch (err) {}
+      if (!gasUrl) {
+        if (showNotice) alert('Silakan isi dan simpan URL Web App (/exec) pada menu Koneksi Google Drive terlebih dahulu.');
+        return;
+      }
+      try {
+        var resp = await fetch(gasUrl);
+        var data = await resp.json();
+        if (data && data.status === 'success' && Array.isArray(data.reports) && data.reports.length > 0) {
+          var localList = getReports();
+          var mapById = {};
+          data.reports.forEach(function(item) { mapById[item.id] = item; });
+          localList.forEach(function(item) {
+            if (!mapById[item.id]) mapById[item.id] = item;
+          });
+          var merged = Object.values(mapById);
+          try { localStorage.setItem('okutimur_reports_v3', JSON.stringify(merged)); } catch (e2) {}
+          refreshAllViews();
+          if (showNotice) alert('Data laporan terpusat dari Google Drive berhasil disinkronkan (' + data.reports.length + ' data di rekap Drive).');
+        } else if (showNotice) {
+          alert('Sinkronisasi selesai. Belum ada data baru di rekap Google Drive.');
+        }
+      } catch (err3) {
+        if (showNotice) alert('Gagal menyinkronkan data dari Google Drive. Pastikan Web App Apps Script sudah di-deploy ulang dengan akses Anyone.');
+      }
     }
 
     function toggleSidebar() {
@@ -831,6 +933,9 @@
         encoded.push({ name: f.name, mimeType: f.type, size: (f.size / 1024).toFixed(1) + ' KB', type: tipe, base64: b64 });
       }
 
+      var now = new Date();
+      var reportId = 'REP-' + Date.now();
+      var tanggalStr = now.toLocaleDateString('id-ID') + ' ' + now.toTimeString().slice(0, 5);
       var folderUrl = '';
       var finalFiles = encoded.map(function(x) { return { name: x.name, size: x.size, type: x.type, driveUrl: '' }; });
       var gasUrl = '';
@@ -840,7 +945,17 @@
         try {
           var resp = await fetch(gasUrl, {
             method: 'POST',
-            body: JSON.stringify({ kategori: kategori, kecamatan: kecamatan, namaSekolah: namaSekolah, kepalaSekolah: kepalaSekolah, catatan: catatan, files: encoded })
+            body: JSON.stringify({
+              id: reportId,
+              tanggal: tanggalStr,
+              kategori: kategori,
+              kecamatan: kecamatan,
+              namaSekolah: namaSekolah,
+              kepalaSekolah: kepalaSekolah,
+              catatan: catatan || '-',
+              status: 'Menunggu Verifikasi',
+              files: encoded
+            })
           });
           var resJson = await resp.json();
           if (resJson && resJson.status === 'success') {
@@ -850,10 +965,9 @@
         } catch (err2) {}
       }
 
-      var now = new Date();
       var newRep = {
-        id: 'REP-' + Date.now(),
-        tanggal: now.toLocaleDateString('id-ID') + ' ' + now.toTimeString().slice(0, 5),
+        id: reportId,
+        tanggal: tanggalStr,
         kategori: kategori,
         kecamatan: kecamatan,
         namaSekolah: namaSekolah,
@@ -963,6 +1077,7 @@
       try { localStorage.setItem('okutimur_gas_url', val); } catch (e) {}
       updateDriveBadge(Boolean(val));
       alert(val ? 'URL Google Drive berhasil disimpan!' : 'Mode Lokal diaktifkan.');
+      if (val) syncReportsFromDrive(false);
     }
 
     function updateDriveBadge(connected) {
@@ -994,6 +1109,7 @@
     updateSchoolDropdown();
     refreshAllViews();
     updateSupervisorUI();
+    syncReportsFromDrive(false);
   </script>
 </body>
 </html>
