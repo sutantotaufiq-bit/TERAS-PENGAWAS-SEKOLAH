@@ -131,9 +131,9 @@
             <span class="md:hidden">Drive</span>
           </button>
 
-          <button type="button" onclick="toggleSupervisorMode()" id="supervisorModeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
-            <span>🔓</span>
-            <span id="supervisorModeText">Mode Pengawas</span>
+          <button type="button" onclick="toggleSupervisorMode()" id="supervisorModeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer">
+            <span id="supervisorModeIcon">🔒</span>
+            <span id="supervisorModeText">Mode Tamu / Kepsek</span>
           </button>
 
           <button type="button" onclick="openUploadModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
@@ -159,7 +159,7 @@
                 <button type="button" onclick="openUploadModal()" class="px-4 py-2.5 rounded-xl bg-white text-emerald-900 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition cursor-pointer">
                   Kirim Laporan Sekarang (Kepsek)
                 </button>
-                <button type="button" onclick="exportAllReportsCSV()" class="supervisor-only px-4 py-2.5 rounded-xl bg-emerald-600/40 hover:bg-emerald-600/60 border border-emerald-400/30 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+                <button type="button" onclick="exportAllReportsCSV()" class="supervisor-only hidden px-4 py-2.5 rounded-xl bg-emerald-600/40 hover:bg-emerald-600/60 border border-emerald-400/30 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
                   Unduh Rekap Pengawas (Excel/CSV)
                 </button>
               </div>
@@ -206,7 +206,7 @@
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
                   <button type="button" onclick="navigate('monev', 'SAS')" class="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">Buka Menu SAS</button>
-                  <button type="button" onclick="exportCategoryCSV('SAS')" class="supervisor-only py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
+                  <button type="button" onclick="exportCategoryCSV('SAS')" class="supervisor-only hidden py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
                 </div>
               </div>
 
@@ -221,7 +221,7 @@
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
                   <button type="button" onclick="navigate('monev', 'SAT')" class="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">Buka Menu SAT</button>
-                  <button type="button" onclick="exportCategoryCSV('SAT')" class="supervisor-only py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
+                  <button type="button" onclick="exportCategoryCSV('SAT')" class="supervisor-only hidden py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
                 </div>
               </div>
 
@@ -236,7 +236,7 @@
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
                   <button type="button" onclick="navigate('monev', 'TKA')" class="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">Buka Menu TKA</button>
-                  <button type="button" onclick="exportCategoryCSV('TKA')" class="supervisor-only py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
+                  <button type="button" onclick="exportCategoryCSV('TKA')" class="supervisor-only hidden py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
                 </div>
               </div>
             </div>
@@ -278,7 +278,7 @@
               <button type="button" onclick="setMonevFilter('TKA')" id="tab-TKA" class="monev-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">TKA</button>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="exportAllReportsCSV()" class="supervisor-only px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">Unduh Rekap (.CSV)</button>
+              <button type="button" onclick="exportAllReportsCSV()" class="supervisor-only hidden px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">Unduh Rekap (.CSV)</button>
               <button type="button" onclick="openUploadModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer">+ Unggah Laporan</button>
             </div>
           </div>
@@ -556,7 +556,7 @@
       }
     ];
 
-    let isSupervisorMode = true;
+    let isSupervisorMode = false;
     let currentMonevFilter = 'ALL';
     let selectedFilesBuffer = [];
 
@@ -627,7 +627,7 @@
         isSupervisorMode = false;
         updateSupervisorUI();
       } else {
-        var pin = prompt('Masukkan PIN Pengawas Sekolah (Default: 1234):');
+        var pin = prompt('Masukkan PIN Pengawas Sekolah:');
         if (pin === SUPERVISOR_PIN) {
           isSupervisorMode = true;
           updateSupervisorUI();
@@ -638,8 +638,18 @@
     }
 
     function updateSupervisorUI() {
+      var btn = document.getElementById('supervisorModeBtn');
+      var icon = document.getElementById('supervisorModeIcon');
       var txt = document.getElementById('supervisorModeText');
-      txt.textContent = isSupervisorMode ? 'Mode Pengawas' : 'Mode Tamu / Kepsek';
+      if (isSupervisorMode) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
+        icon.textContent = '🔓';
+        txt.textContent = 'Mode Pengawas';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer';
+        icon.textContent = '🔒';
+        txt.textContent = 'Mode Tamu / Kepsek';
+      }
       document.querySelectorAll('.supervisor-only').forEach(function(el) {
         if (isSupervisorMode) el.classList.remove('hidden');
         else el.classList.add('hidden');
@@ -983,6 +993,7 @@
     filterSchoolDir('ALL');
     updateSchoolDropdown();
     refreshAllViews();
+    updateSupervisorUI();
   </script>
 </body>
 </html>
