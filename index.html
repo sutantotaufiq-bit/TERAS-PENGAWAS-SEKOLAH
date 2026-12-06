@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pengawas Sekolah - Taufiq Sutanto | Kab. OKU Timur</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .sidebar-item-active { background: linear-gradient(90deg, rgba(16,185,129,0.14) 0%, rgba(16,185,129,0.03) 100%); color: #047857; border-right: 3px solid #10b981; font-weight: 700; }
+    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04); }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- MOBILE BACKDROP -->
+  <div id="mobileBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
+      <div>
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white font-bold shadow">
+              OKT
+            </div>
+            <div>
+              <h1 class="font-bold text-sm text-slate-900 leading-tight">PORTAL PENGAWAS</h1>
+              <p class="text-[11px] font-medium text-emerald-700">Disdikbud Kab. OKU Timur</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
+        </div>
+
+        <!-- Supervisor Card -->
+        <div class="m-4 p-3.5 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-sm shrink-0">
+              TS
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">Taufiq Sutanto</p>
+              <p class="text-[11px] text-slate-300 truncate">Pengawas TK, SD &amp; SMP</p>
+              <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium bg-emerald-500/20 text-emerald-300 rounded-full">19 Sekolah Binaan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nav -->
+        <nav class="px-3 space-y-1 overflow-y-auto max-h-[calc(100vh-260px)]">
+          <p class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menu Utama</p>
+
+          <button type="button" onclick="navigate('dashboard')" id="nav-dashboard" class="nav-btn sidebar-item-active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+            <span>📊</span>
+            <span>Beranda &amp; Dashboard</span>
+          </button>
+
+          <div>
+            <button type="button" onclick="toggleMonevSubmenu()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition text-left">
+              <div class="flex items-center gap-3">
+                <span>📋</span>
+                <span>Monitoring &amp; Evaluasi</span>
+              </div>
+              <span id="monevChevron" class="text-xs text-slate-400">▲</span>
+            </button>
+            <div id="monevSubmenu" class="pl-9 pr-2 py-1 space-y-1">
+              <button type="button" onclick="navigate('monev', 'SAS')" id="nav-monev-SAS" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-emerald-50/70 hover:text-emerald-700 transition text-left">
+                <span>• Laporan SAS</span>
+                <span id="badge-SAS" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600">0</span>
+              </button>
+              <button type="button" onclick="navigate('monev', 'SAT')" id="nav-monev-SAT" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-emerald-50/70 hover:text-emerald-700 transition text-left">
+                <span>• Laporan SAT</span>
+                <span id="badge-SAT" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600">0</span>
+              </button>
+              <button type="button" onclick="navigate('monev', 'TKA')" id="nav-monev-TKA" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-emerald-50/70 hover:text-emerald-700 transition text-left">
+                <span>• Laporan TKA</span>
+                <span id="badge-TKA" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600">0</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" onclick="navigate('sekolah')" id="nav-sekolah" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+            <span>🏫</span>
+            <span>Direktori 19 Sekolah Binaan</span>
+          </button>
+
+          <button type="button" onclick="navigate('program')" id="nav-program" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+            <span>🗓️</span>
+            <span>Program Kepengawasan</span>
+          </button>
+
+          <button type="button" onclick="navigate('regulasi')" id="nav-regulasi" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+            <span>📥</span>
+            <span>Format &amp; Instrumen</span>
+          </button>
+
+          <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pengaturan Penyimpanan</p>
+          <button type="button" onclick="navigate('gdrive')" id="nav-gdrive" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+            <div class="flex items-center gap-3">
+              <span>☁️</span>
+              <span>Koneksi Google Drive</span>
+            </div>
+            <span id="sidebarDriveDot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 text-[11px] text-slate-400">
+        <p class="font-semibold text-slate-600">Wilayah Binaan 2026:</p>
+        <p>Kec. Semendawai Suku III &amp; Belitang III</p>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold">☰</button>
+          <div>
+            <h2 id="pageTitle" class="text-base lg:text-lg font-bold text-slate-900">Dashboard Kepengawasan</h2>
+            <p class="text-xs text-slate-500 hidden sm:block">Pengawas Sekolah: <strong class="text-slate-700">Taufiq Sutanto</strong> • Kec. Semendawai Suku III &amp; Kec. Belitang III</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button type="button" onclick="navigate('gdrive')" id="headerDriveStatus" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="hidden md:inline">Mode Lokal (Atur Drive)</span>
+            <span class="md:hidden">Drive</span>
+          </button>
+
+          <button type="button" onclick="toggleSupervisorMode()" id="supervisorModeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+            <span>🔓</span>
+            <span id="supervisorModeText">Mode Pengawas</span>
+          </button>
+
+          <button type="button" onclick="openUploadModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+            <span>📤</span>
+            <span>Unggah Laporan Kepsek</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <!-- DASHBOARD -->
+        <section id="view-dashboard" class="space-y-6">
+          <div class="rounded-2xl bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white p-6 lg:p-8 shadow-lg">
+            <div class="max-w-3xl space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-xs font-medium">
+                <span>📍 Kabupaten Ogan Komering Ulu Timur • Tahun 2026</span>
+              </div>
+              <h3 class="text-2xl lg:text-3xl font-extrabold tracking-tight">Portal Digital Kepengawasan &amp; Pelaporan Sekolah Binaan</h3>
+              <p class="text-sm text-emerald-100/90 leading-relaxed">
+                Layanan terpadu pengumpulan berkas Monitoring &amp; Evaluasi (<strong>SAS, SAT, dan TKA</strong>) dalam format Word, PDF, maupun Foto dokumentasi bagi 19 Satuan Pendidikan Binaan Bapak <strong>Taufiq Sutanto</strong> di Kecamatan Semendawai Suku III dan Kecamatan Belitang III.
+              </p>
+              <div class="pt-2 flex flex-wrap gap-3">
+                <button type="button" onclick="openUploadModal()" class="px-4 py-2.5 rounded-xl bg-white text-emerald-900 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition cursor-pointer">
+                  Kirim Laporan Sekarang (Kepsek)
+                </button>
+                <button type="button" onclick="exportAllReportsCSV()" class="supervisor-only px-4 py-2.5 rounded-xl bg-emerald-600/40 hover:bg-emerald-600/60 border border-emerald-400/30 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+                  Unduh Rekap Pengawas (Excel/CSV)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <span class="text-xs font-semibold text-slate-500">Total Sekolah Binaan</span>
+              <p class="text-2xl font-extrabold text-slate-900 mt-2">19 Sekolah</p>
+              <p class="text-xs text-slate-500 mt-1">15 Semendawai Suku III • 4 Belitang III</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <span class="text-xs font-semibold text-slate-500">Total Laporan Masuk</span>
+              <p id="kpiTotalReports" class="text-2xl font-extrabold text-slate-900 mt-2">0 Berkas</p>
+              <p class="text-xs text-emerald-600 font-medium mt-1">SAS, SAT &amp; TKA Terintegrasi</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <span class="text-xs font-semibold text-slate-500">Terverifikasi Pengawas</span>
+              <p id="kpiVerifiedReports" class="text-2xl font-extrabold text-slate-900 mt-2">0 Laporan</p>
+              <p class="text-xs text-slate-500 mt-1">Disetujui Taufiq Sutanto</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <span class="text-xs font-semibold text-slate-500">Menunggu Pemeriksaan</span>
+              <p id="kpiPendingReports" class="text-2xl font-extrabold text-slate-900 mt-2">0 Laporan</p>
+              <p class="text-xs text-amber-600 font-medium mt-1">Perlu Tinjauan / Revisi</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-base font-bold text-slate-900">Instrumen Monitoring &amp; Evaluasi</h4>
+              <span class="text-xs text-slate-500">Pilih kategori untuk melihat atau mengunduh berkas</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">SAS</span>
+                    <span id="cardCount-SAS" class="text-xs font-semibold text-slate-500">0 Laporan</span>
+                  </div>
+                  <h5 class="font-bold text-slate-900 text-base">Sumatif Akhir Semester</h5>
+                  <p class="text-xs text-slate-500 mt-1">Laporan pelaksanaan, kisi-kisi soal, berita acara, daftar hadir, dan foto dokumentasi SAS jenjang TK, SD, SMP.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                  <button type="button" onclick="navigate('monev', 'SAS')" class="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">Buka Menu SAS</button>
+                  <button type="button" onclick="exportCategoryCSV('SAS')" class="supervisor-only py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
+                </div>
+              </div>
+
+              <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-xs">SAT</span>
+                    <span id="cardCount-SAT" class="text-xs font-semibold text-slate-500">0 Laporan</span>
+                  </div>
+                  <h5 class="font-bold text-slate-900 text-base">Sumatif Akhir Tahun</h5>
+                  <p class="text-xs text-slate-500 mt-1">Laporan kenaikan kelas, rekap nilai akhir tahun, analisis butir soal, dan dokumentasi pelaksanaan SAT.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                  <button type="button" onclick="navigate('monev', 'SAT')" class="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">Buka Menu SAT</button>
+                  <button type="button" onclick="exportCategoryCSV('SAT')" class="supervisor-only py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
+                </div>
+              </div>
+
+              <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-bold text-xs">TKA</span>
+                    <span id="cardCount-TKA" class="text-xs font-semibold text-slate-500">0 Laporan</span>
+                  </div>
+                  <h5 class="font-bold text-slate-900 text-base">Tes Kemampuan Akademik</h5>
+                  <p class="text-xs text-slate-500 mt-1">Hasil pemetaan literasi &amp; numerasi, kesiapan perangkat, berita acara, dan bukti foto pelaksanaan TKA.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                  <button type="button" onclick="navigate('monev', 'TKA')" class="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">Buka Menu TKA</button>
+                  <button type="button" onclick="exportCategoryCSV('TKA')" class="supervisor-only py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer">CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-slate-900 text-base">Laporan Terbaru Masuk</h4>
+                <p class="text-xs text-slate-500">Pantauan unggahan berkas Kepala Sekolah binaan</p>
+              </div>
+              <button type="button" onclick="navigate('monev', 'ALL')" class="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer">Lihat Semua Laporan →</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="py-3 px-4">Satuan Pendidikan</th>
+                    <th class="py-3 px-4">Kecamatan</th>
+                    <th class="py-3 px-4">Jenis Monev</th>
+                    <th class="py-3 px-4">Lampiran File</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Aksi Pengawas</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardRecentTable" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MONEV -->
+        <section id="view-monev" class="hidden space-y-5">
+          <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="setMonevFilter('ALL')" id="tab-ALL" class="monev-tab px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer">Semua (SAS/SAT/TKA)</button>
+              <button type="button" onclick="setMonevFilter('SAS')" id="tab-SAS" class="monev-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">SAS</button>
+              <button type="button" onclick="setMonevFilter('SAT')" id="tab-SAT" class="monev-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">SAT</button>
+              <button type="button" onclick="setMonevFilter('TKA')" id="tab-TKA" class="monev-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">TKA</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportAllReportsCSV()" class="supervisor-only px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">Unduh Rekap (.CSV)</button>
+              <button type="button" onclick="openUploadModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer">+ Unggah Laporan</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="text" id="searchMonevInput" oninput="renderMonevTable()" placeholder="Cari sekolah atau kepala sekolah..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs" />
+            <select id="filterKecamatanMonev" onchange="renderMonevTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium">
+              <option value="ALL">Semua Kecamatan</option>
+              <option value="Semendawai Suku III">Kec. Semendawai Suku III (15)</option>
+              <option value="Belitang III">Kec. Belitang III (4)</option>
+            </select>
+            <select id="filterStatusMonev" onchange="renderMonevTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium">
+              <option value="ALL">Semua Status</option>
+              <option value="Terverifikasi">Terverifikasi</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Perlu Revisi">Perlu Revisi</option>
+            </select>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="py-3.5 px-4">Tanggal</th>
+                    <th class="py-3.5 px-4">Satuan Pendidikan &amp; Kepsek</th>
+                    <th class="py-3.5 px-4">Kecamatan</th>
+                    <th class="py-3.5 px-4">Kategori</th>
+                    <th class="py-3.5 px-4">Berkas</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="monevMainTable" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEKOLAH -->
+        <section id="view-sekolah" class="hidden space-y-5">
+          <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Daftar Resmi 19 Sekolah Binaan Tahun 2026</h3>
+              <p class="text-xs text-slate-500">Pengawas: <strong>Taufiq Sutanto</strong> • Kec. Semendawai Suku III &amp; Kec. Belitang III</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="filterSchoolDir('ALL')" id="dir-ALL" class="dir-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer">Semua (19)</button>
+              <button type="button" onclick="filterSchoolDir('Semendawai Suku III')" id="dir-SS3" class="dir-filter px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">Semendawai Suku III (15)</button>
+              <button type="button" onclick="filterSchoolDir('Belitang III')" id="dir-B3" class="dir-filter px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">Belitang III (4)</button>
+            </div>
+          </div>
+          <div id="schoolDirectoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- PROGRAM -->
+        <section id="view-program" class="hidden space-y-5">
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <h3 class="font-bold text-slate-900 text-base">Program Kerja Kepengawasan 2026</h3>
+            <div class="p-4 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-sm text-slate-900">Pendampingan Kurikulum &amp; Pembelajaran Mendalam (TK, SD, SMP)</h4>
+              <p class="text-xs text-slate-500 mt-1">Wilayah binaan: Kecamatan Semendawai Suku III dan Kecamatan Belitang III.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-sm text-slate-900">Monitoring &amp; Evaluasi SAS, SAT, dan TKA</h4>
+              <p class="text-xs text-slate-500 mt-1">Pengumpulan berkas laporan dalam bentuk Word, PDF, dan Foto dokumentasi melalui portal.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- REGULASI -->
+        <section id="view-regulasi" class="hidden space-y-5">
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <h3 class="font-bold text-slate-900 text-base">Format &amp; Instrumen Unduhan</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl border border-slate-200 space-y-2">
+                <h4 class="font-bold text-sm text-slate-900">Format Berita Acara SAS / SAT</h4>
+                <p class="text-xs text-slate-500">Templat berita acara pelaksanaan asesmen satuan pendidikan binaan.</p>
+                <button type="button" onclick="downloadTextFile('Berita_Acara_SAS_SAT_2026.txt', 'BERITA ACARA PELAKSANAAN SAS/SAT 2026\nPengawas: Taufiq Sutanto\nNama Sekolah: ..................\nKecamatan: Semendawai Suku III / Belitang III')" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer">Unduh Templat</button>
+              </div>
+              <div class="p-4 rounded-xl border border-slate-200 space-y-2">
+                <h4 class="font-bold text-sm text-slate-900">Instrumen Monev TKA</h4>
+                <p class="text-xs text-slate-500">Daftar periksa pelaksanaan Tes Kemampuan Akademik.</p>
+                <button type="button" onclick="downloadTextFile('Instrumen_TKA_2026.txt', 'INSTRUMEN MONEV TKA 2026\nPengawas: Taufiq Sutanto\nNama Sekolah: ..................\nKecamatan: Semendawai Suku III / Belitang III')" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer">Unduh Templat</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GOOGLE DRIVE -->
+        <section id="view-gdrive" class="hidden space-y-5">
+          <div class="glass-card rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Koneksi Penyimpanan Google Drive (Taufiq Sutanto)</h3>
+                <p class="text-xs text-slate-500 mt-1">Hubungkan Web App Google Apps Script agar berkas Word, PDF, dan Foto langsung tersimpan ke Google Drive Anda.</p>
+              </div>
+              <span id="driveStatusBadgeLarge" class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                Status: Belum Terhubung (Mode Lokal)
+              </span>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <label class="block text-xs font-bold text-slate-800">URL Web App Google Apps Script (/exec)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs" />
+                <button type="button" onclick="saveGasUrl()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Simpan &amp; Aktifkan Drive</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-900">Kode Google Apps Script (Code.gs)</h4>
+                <button type="button" onclick="copyGasCode()" id="copyGasBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer">Salin Kode Code.gs</button>
+              </div>
+              <pre id="gasCodeBlock" class="p-4 rounded-xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto leading-relaxed max-h-72"></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL UPLOAD -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <div class="px-6 py-4 bg-emerald-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Unggah Laporan Monitoring &amp; Evaluasi</h3>
+          <p class="text-xs text-emerald-100">Pengawas Binaan: Taufiq Sutanto • Kab. OKU Timur</p>
+        </div>
+        <button type="button" onclick="closeUploadModal()" class="px-2 py-1 rounded hover:bg-white/10 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="uploadReportForm" onsubmit="handleReportSubmit(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Monev *</label>
+            <select id="formKategori" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+              <option value="SAS">SAS (Sumatif Akhir Semester)</option>
+              <option value="SAT">SAT (Sumatif Akhir Tahun)</option>
+              <option value="TKA">TKA (Tes Kemampuan Akademik)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah Kecamatan *</label>
+            <select id="formKecamatan" onchange="updateSchoolDropdown()" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+              <option value="Semendawai Suku III">Kecamatan Semendawai Suku III (15 Sekolah)</option>
+              <option value="Belitang III">Kecamatan Belitang III (4 Sekolah)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Satuan Pendidikan *</label>
+            <select id="formSekolah" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah *</label>
+            <input type="text" id="formKepsek" required placeholder="Contoh: Drs. Ahmad Fauzi, M.Pd." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Pelaksanaan</label>
+          <textarea id="formCatatan" rows="2" placeholder="Keterangan singkat pelaksanaan..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Berkas Laporan (Word, PDF, Foto) *</label>
+          <input type="file" id="formFiles" multiple accept=".doc,.docx,.pdf,.jpg,.jpeg,.png" onchange="handleFileSelection(event)" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-slate-50" />
+          <div id="selectedFilesList" class="mt-2 space-y-1"></div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold cursor-pointer">Batal</button>
+          <button type="submit" id="submitReportBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Kirim Laporan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Detail &amp; Verifikasi Laporan</h3>
+          <p class="text-xs text-slate-300">Pengawas Sekolah: Taufiq Sutanto</p>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="px-2 py-1 rounded hover:bg-white/10 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="detailModalBody" class="p-6 space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPERVISOR_PIN = '1234';
+    const SCHOOLS_2026 = [
+      { no: 1, nama: 'TK Nurul Iman', jenjang: 'TK', kecamatan: 'Semendawai Suku III' },
+      { no: 2, nama: 'TK Tunas Ceria', jenjang: 'TK', kecamatan: 'Semendawai Suku III' },
+      { no: 3, nama: 'SDN 03 Taman Agung', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 4, nama: 'SDN 02 Taman Agung', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 5, nama: 'SDN Taman Mulya', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 6, nama: 'SMPN 01 Semendawai Suku III', jenjang: 'SMP', kecamatan: 'Semendawai Suku III' },
+      { no: 7, nama: 'SDN 01 Jaya Mulya', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 8, nama: 'SDN 02 Jaya Mulya', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 9, nama: 'SDN 01 Gunung Sugih', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 10, nama: 'SDN Karang Marga', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 11, nama: 'SDN 02 Karang Endah', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 12, nama: 'SDN 03 Karang Endah', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 13, nama: 'SMPN 02 Semendawai Suku III', jenjang: 'SMP', kecamatan: 'Semendawai Suku III' },
+      { no: 14, nama: 'SDN 01 Trimoharjo', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 15, nama: 'SDN 04 Trimoharjo', jenjang: 'SD', kecamatan: 'Semendawai Suku III' },
+      { no: 16, nama: 'SDN 02 Nusa Bakti', jenjang: 'SD', kecamatan: 'Belitang III' },
+      { no: 17, nama: 'SDN Karya Maju', jenjang: 'SD', kecamatan: 'Belitang III' },
+      { no: 18, nama: 'SDN Kuto Sari', jenjang: 'SD', kecamatan: 'Belitang III' },
+      { no: 19, nama: 'SMP Al-Falah', jenjang: 'SMP', kecamatan: 'Belitang III' }
+    ];
+
+    const GAS_CODE_TEMPLATE = [
+      'function doPost(e) {',
+      '  try {',
+      '    var data = JSON.parse(e.postData.contents);',
+      '    var root = getOrCreateFolder_(DriveApp.getRootFolder(), "Laporan Kepengawasan - Taufiq Sutanto");',
+      '    var kat = getOrCreateFolder_(root, data.kategori || "UMUM");',
+      '    var kec = getOrCreateFolder_(kat, "Kec. " + (data.kecamatan || "Wilayah Binaan"));',
+      '    var skl = getOrCreateFolder_(kec, data.namaSekolah || "Sekolah");',
+      '    var saved = [];',
+      '    if (data.files && data.files.length > 0) {',
+      '      for (var i = 0; i < data.files.length; i++) {',
+      '        var f = data.files[i];',
+      '        var blob = Utilities.newBlob(Utilities.base64Decode(f.base64), f.mimeType || "application/octet-stream", f.name);',
+      '        var file = skl.createFile(blob);',
+      '        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);',
+      '        saved.push({ name: f.name, size: f.size, type: f.type, driveUrl: file.getUrl() });',
+      '      }',
+      '    }',
+      '    return ContentService.createTextOutput(JSON.stringify({ status: "success", folderUrl: skl.getUrl(), files: saved })).setMimeType(ContentService.MimeType.JSON);',
+      '  } catch (err) {',
+      '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);',
+      '  }',
+      '}',
+      'function getOrCreateFolder_(parent, name) {',
+      '  var list = parent.getFoldersByName(name);',
+      '  return list.hasNext() ? list.next() : parent.createFolder(name);',
+      '}'
+    ].join('\n');
+
+    const DEFAULT_REPORTS = [
+      {
+        id: 'REP-2026-001',
+        tanggal: '06/12/2026 09:15',
+        kategori: 'SAS',
+        kecamatan: 'Semendawai Suku III',
+        namaSekolah: 'SDN 01 Gunung Sugih',
+        kepalaSekolah: 'Suryadi, S.Pd.SD.',
+        catatan: 'Pelaksanaan SAS Ganjil berjalan tertib.',
+        status: 'Terverifikasi',
+        folderUrl: '',
+        files: [{ name: 'Laporan_SAS_SDN01_GunungSugih.docx', size: '420 KB', type: 'Word', driveUrl: '' }]
+      },
+      {
+        id: 'REP-2026-002',
+        tanggal: '06/12/2026 10:40',
+        kategori: 'TKA',
+        kecamatan: 'Belitang III',
+        namaSekolah: 'SMP Al-Falah',
+        kepalaSekolah: 'H. M. Yusuf, S.Ag., M.Pd.',
+        catatan: 'Rekap TKA dan dokumentasi kegiatan.',
+        status: 'Menunggu Verifikasi',
+        folderUrl: '',
+        files: [{ name: 'Rekap_TKA_SMP_AlFalah.pdf', size: '950 KB', type: 'PDF', driveUrl: '' }]
+      }
+    ];
+
+    let isSupervisorMode = true;
+    let currentMonevFilter = 'ALL';
+    let selectedFilesBuffer = [];
+
+    function getReports() {
+      try {
+        const raw = localStorage.getItem('okutimur_reports_v3');
+        if (!raw) {
+          localStorage.setItem('okutimur_reports_v3', JSON.stringify(DEFAULT_REPORTS));
+          return DEFAULT_REPORTS;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return DEFAULT_REPORTS;
+      }
+    }
+
+    function saveReports(list) {
+      try { localStorage.setItem('okutimur_reports_v3', JSON.stringify(list)); } catch (e) {}
+      refreshAllViews();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('mobileBackdrop').classList.toggle('hidden');
+    }
+
+    function toggleMonevSubmenu() {
+      document.getElementById('monevSubmenu').classList.toggle('hidden');
+    }
+
+    function navigate(viewName, subFilter) {
+      document.querySelectorAll('main > section').forEach(function(sec) { sec.classList.add('hidden'); });
+      var target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(function(btn) { btn.classList.remove('sidebar-item-active'); });
+      var activeBtn = (viewName === 'monev' && subFilter && subFilter !== 'ALL')
+        ? document.getElementById('nav-monev-' + subFilter)
+        : document.getElementById('nav-' + viewName);
+      if (activeBtn) activeBtn.classList.add('sidebar-item-active');
+
+      var titles = {
+        dashboard: 'Dashboard Kepengawasan',
+        monev: 'Monitoring & Evaluasi (SAS, SAT, TKA)',
+        sekolah: 'Direktori 19 Sekolah Binaan (2026)',
+        program: 'Program Kerja Kepengawasan',
+        regulasi: 'Format & Instrumen Unduhan',
+        gdrive: 'Koneksi Penyimpanan Google Drive'
+      };
+      document.getElementById('pageTitle').textContent = titles[viewName] || 'Portal Pengawas Sekolah';
+
+      if (viewName === 'monev' && subFilter) setMonevFilter(subFilter);
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('mobileBackdrop').classList.add('hidden');
+      }
+    }
+
+    function toggleSupervisorMode() {
+      if (isSupervisorMode) {
+        isSupervisorMode = false;
+        updateSupervisorUI();
+      } else {
+        var pin = prompt('Masukkan PIN Pengawas Sekolah (Default: 1234):');
+        if (pin === SUPERVISOR_PIN) {
+          isSupervisorMode = true;
+          updateSupervisorUI();
+        } else if (pin !== null) {
+          alert('PIN tidak sesuai.');
+        }
+      }
+    }
+
+    function updateSupervisorUI() {
+      var txt = document.getElementById('supervisorModeText');
+      txt.textContent = isSupervisorMode ? 'Mode Pengawas' : 'Mode Tamu / Kepsek';
+      document.querySelectorAll('.supervisor-only').forEach(function(el) {
+        if (isSupervisorMode) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      renderDashboardRecent();
+      renderMonevTable();
+    }
+
+    function refreshAllViews() {
+      var reports = getReports();
+      var sas = reports.filter(function(r) { return r.kategori === 'SAS'; }).length;
+      var sat = reports.filter(function(r) { return r.kategori === 'SAT'; }).length;
+      var tka = reports.filter(function(r) { return r.kategori === 'TKA'; }).length;
+      var ver = reports.filter(function(r) { return r.status === 'Terverifikasi'; }).length;
+      var pen = reports.filter(function(r) { return r.status !== 'Terverifikasi'; }).length;
+
+      document.getElementById('badge-SAS').textContent = sas;
+      document.getElementById('badge-SAT').textContent = sat;
+      document.getElementById('badge-TKA').textContent = tka;
+      document.getElementById('cardCount-SAS').textContent = sas + ' Laporan';
+      document.getElementById('cardCount-SAT').textContent = sat + ' Laporan';
+      document.getElementById('cardCount-TKA').textContent = tka + ' Laporan';
+
+      document.getElementById('kpiTotalReports').textContent = reports.length + ' Berkas';
+      document.getElementById('kpiVerifiedReports').textContent = ver + ' Laporan';
+      document.getElementById('kpiPendingReports').textContent = pen + ' Laporan';
+
+      renderDashboardRecent();
+      renderMonevTable();
+    }
+
+    function renderDashboardRecent() {
+      var rows = getReports().slice(0, 5);
+      var tbody = document.getElementById('dashboardRecentTable');
+      tbody.innerHTML = rows.map(function(r) {
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="py-3.5 px-4"><p class="font-bold text-slate-900">' + r.namaSekolah + '</p><p class="text-[11px] text-slate-500">' + r.kepalaSekolah + '</p></td>' +
+          '<td class="py-3.5 px-4 text-slate-600">' + r.kecamatan + '</td>' +
+          '<td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">' + r.kategori + '</span></td>' +
+          '<td class="py-3.5 px-4">' + r.files.length + ' File</td>' +
+          '<td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">' + r.status + '</span></td>' +
+          '<td class="py-3.5 px-4 text-right space-x-1">' +
+            '<button type="button" onclick="openDetailModal(\'' + r.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] cursor-pointer">Periksa</button>' +
+            (isSupervisorMode ? '<button type="button" onclick="downloadSchoolPacket(\'' + r.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px] cursor-pointer">Unduh</button>' : '') +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function setMonevFilter(cat) {
+      currentMonevFilter = cat;
+      document.querySelectorAll('.monev-tab').forEach(function(t) {
+        t.className = 'monev-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer';
+      });
+      var active = document.getElementById('tab-' + cat);
+      if (active) active.className = 'monev-tab px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer';
+      renderMonevTable();
+    }
+
+    function renderMonevTable() {
+      var q = (document.getElementById('searchMonevInput').value || '').toLowerCase();
+      var kec = document.getElementById('filterKecamatanMonev').value;
+      var st = document.getElementById('filterStatusMonev').value;
+
+      var filtered = getReports().filter(function(r) {
+        return (currentMonevFilter === 'ALL' || r.kategori === currentMonevFilter) &&
+               (kec === 'ALL' || r.kecamatan === kec) &&
+               (st === 'ALL' || r.status === st) &&
+               (r.namaSekolah.toLowerCase().indexOf(q) !== -1 || r.kepalaSekolah.toLowerCase().indexOf(q) !== -1);
+      });
+
+      var tbody = document.getElementById('monevMainTable');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada laporan sesuai filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(function(r) {
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="py-3.5 px-4 text-slate-500">' + r.tanggal + '</td>' +
+          '<td class="py-3.5 px-4"><p class="font-bold text-slate-900">' + r.namaSekolah + '</p><p class="text-[11px] text-slate-500">' + r.kepalaSekolah + '</p></td>' +
+          '<td class="py-3.5 px-4 text-slate-600">' + r.kecamatan + '</td>' +
+          '<td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">' + r.kategori + '</span></td>' +
+          '<td class="py-3.5 px-4">' + r.files.map(function(f) { return f.name; }).join(', ') + '</td>' +
+          '<td class="py-3.5 px-4 font-semibold">' + r.status + '</td>' +
+          '<td class="py-3.5 px-4 text-right space-x-1">' +
+            '<button type="button" onclick="openDetailModal(\'' + r.id + '\')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] cursor-pointer">Periksa</button>' +
+            (isSupervisorMode ? '<button type="button" onclick="downloadSchoolPacket(\'' + r.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px] cursor-pointer">Unduh</button>' : '') +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function filterSchoolDir(kec) {
+      document.querySelectorAll('.dir-filter').forEach(function(b) {
+        b.className = 'dir-filter px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer';
+      });
+      var id = kec === 'ALL' ? 'dir-ALL' : (kec === 'Semendawai Suku III' ? 'dir-SS3' : 'dir-B3');
+      document.getElementById(id).className = 'dir-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer';
+
+      var list = kec === 'ALL' ? SCHOOLS_2026 : SCHOOLS_2026.filter(function(s) { return s.kecamatan === kec; });
+      document.getElementById('schoolDirectoryGrid').innerHTML = list.map(function(s) {
+        return '<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">' +
+          '<div><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">#' + s.no + ' • ' + s.jenjang + '</span>' +
+          '<h4 class="font-bold text-sm text-slate-900 mt-2">' + s.nama + '</h4>' +
+          '<p class="text-xs text-slate-500 mt-0.5">Kec. ' + s.kecamatan + '</p></div>' +
+          '<div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">' +
+          '<span class="text-[10px] text-slate-400">Binaan Taufiq Sutanto</span>' +
+          '<button type="button" onclick="openUploadModalForSchool(\'' + s.kecamatan + '\', \'' + s.nama + '\')" class="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer">+ Unggah</button></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function updateSchoolDropdown(preselect) {
+      var kec = document.getElementById('formKecamatan').value;
+      var sel = document.getElementById('formSekolah');
+      var filtered = SCHOOLS_2026.filter(function(s) { return s.kecamatan === kec; });
+      sel.innerHTML = filtered.map(function(s) { return '<option value="' + s.nama + '">' + s.nama + ' (' + s.jenjang + ')</option>'; }).join('');
+      if (preselect) sel.value = preselect;
+    }
+
+    function openUploadModal() {
+      selectedFilesBuffer = [];
+      document.getElementById('selectedFilesList').innerHTML = '';
+      document.getElementById('uploadReportForm').reset();
+      updateSchoolDropdown();
+      document.getElementById('uploadModal').classList.remove('hidden');
+      document.getElementById('uploadModal').classList.add('flex');
+    }
+
+    function openUploadModalForSchool(kec, school) {
+      openUploadModal();
+      document.getElementById('formKecamatan').value = kec;
+      updateSchoolDropdown(school);
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.add('hidden');
+      document.getElementById('uploadModal').classList.remove('flex');
+    }
+
+    function handleFileSelection(e) {
+      selectedFilesBuffer = Array.from(e.target.files || []);
+      document.getElementById('selectedFilesList').innerHTML = selectedFilesBuffer.map(function(f) {
+        return '<div class="text-xs px-3 py-1.5 rounded bg-slate-100 text-slate-700">' + f.name + ' (' + (f.size / 1024).toFixed(1) + ' KB)</div>';
+      }).join('');
+    }
+
+    function fileToBase64(file) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function() { resolve(String(reader.result).split(',')[1] || ''); };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleReportSubmit(e) {
+      e.preventDefault();
+      if (!selectedFilesBuffer.length) {
+        alert('Pilih minimal 1 berkas (Word, PDF, atau Foto).');
+        return;
+      }
+
+      var kategori = document.getElementById('formKategori').value;
+      var kecamatan = document.getElementById('formKecamatan').value;
+      var namaSekolah = document.getElementById('formSekolah').value;
+      var kepalaSekolah = document.getElementById('formKepsek').value;
+      var catatan = document.getElementById('formCatatan').value;
+
+      var encoded = [];
+      for (var i = 0; i < selectedFilesBuffer.length; i++) {
+        var f = selectedFilesBuffer[i];
+        var ext = f.name.split('.').pop().toLowerCase();
+        var tipe = (ext === 'doc' || ext === 'docx') ? 'Word' : (ext === 'pdf' ? 'PDF' : 'Foto');
+        var b64 = await fileToBase64(f);
+        encoded.push({ name: f.name, mimeType: f.type, size: (f.size / 1024).toFixed(1) + ' KB', type: tipe, base64: b64 });
+      }
+
+      var folderUrl = '';
+      var finalFiles = encoded.map(function(x) { return { name: x.name, size: x.size, type: x.type, driveUrl: '' }; });
+      var gasUrl = '';
+      try { gasUrl = localStorage.getItem('okutimur_gas_url') || ''; } catch (err) {}
+
+      if (gasUrl) {
+        try {
+          var resp = await fetch(gasUrl, {
+            method: 'POST',
+            body: JSON.stringify({ kategori: kategori, kecamatan: kecamatan, namaSekolah: namaSekolah, kepalaSekolah: kepalaSekolah, catatan: catatan, files: encoded })
+          });
+          var resJson = await resp.json();
+          if (resJson && resJson.status === 'success') {
+            folderUrl = resJson.folderUrl || '';
+            if (resJson.files) finalFiles = resJson.files;
+          }
+        } catch (err2) {}
+      }
+
+      var now = new Date();
+      var newRep = {
+        id: 'REP-' + Date.now(),
+        tanggal: now.toLocaleDateString('id-ID') + ' ' + now.toTimeString().slice(0, 5),
+        kategori: kategori,
+        kecamatan: kecamatan,
+        namaSekolah: namaSekolah,
+        kepalaSekolah: kepalaSekolah,
+        catatan: catatan || '-',
+        status: 'Menunggu Verifikasi',
+        folderUrl: folderUrl,
+        files: finalFiles
+      };
+
+      var list = getReports();
+      list.unshift(newRep);
+      saveReports(list);
+      closeUploadModal();
+      alert('Laporan berhasil dikirim!');
+    }
+
+    function openDetailModal(id) {
+      var r = getReports().find(function(x) { return x.id === id; });
+      if (!r) return;
+      document.getElementById('detailModalBody').innerHTML =
+        '<div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">' +
+          '<div><span class="text-slate-400 block">Sekolah</span><strong>' + r.namaSekolah + '</strong></div>' +
+          '<div><span class="text-slate-400 block">Kecamatan</span><strong>' + r.kecamatan + '</strong></div>' +
+          '<div><span class="text-slate-400 block">Kepala Sekolah</span><strong>' + r.kepalaSekolah + '</strong></div>' +
+          '<div><span class="text-slate-400 block">Kategori &amp; Status</span><strong>' + r.kategori + ' • ' + r.status + '</strong></div>' +
+        '</div>' +
+        '<div><strong class="block mb-1">Catatan:</strong><p class="p-3 rounded-xl bg-slate-50 border">' + r.catatan + '</p></div>' +
+        '<div><strong class="block mb-1">Berkas:</strong>' + r.files.map(function(f) {
+          return '<div class="p-2 rounded border mb-1 flex justify-between"><span>' + f.name + ' (' + f.type + ')</span>' + (f.driveUrl ? '<a href="' + f.driveUrl + '" target="_blank" class="text-blue-600 font-bold">Buka di Drive</a>' : '') + '</div>';
+        }).join('') + '</div>' +
+        (isSupervisorMode ?
+          '<div class="pt-3 border-t flex flex-wrap gap-2 justify-between">' +
+            '<div class="flex gap-2">' +
+              '<button type="button" onclick="updateReportStatus(\'' + r.id + '\', \'Terverifikasi\')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Verifikasi</button>' +
+              '<button type="button" onclick="updateReportStatus(\'' + r.id + '\', \'Perlu Revisi\')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold cursor-pointer">Minta Revisi</button>' +
+            '</div>' +
+            '<button type="button" onclick="downloadSchoolPacket(\'' + r.id + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold cursor-pointer">Unduh Paket Pengawas</button>' +
+          '</div>' : '');
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById('detailModal').classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+      document.getElementById('detailModal').classList.remove('flex');
+    }
+
+    function updateReportStatus(id, st) {
+      var list = getReports().map(function(r) {
+        if (r.id === id) r.status = st;
+        return r;
+      });
+      saveReports(list);
+      closeDetailModal();
+    }
+
+    function downloadSchoolPacket(id) {
+      var r = getReports().find(function(x) { return x.id === id; });
+      if (!r) return;
+      var txt = 'ARSIP KEPENGAWASAN - TAUFIQ SUTANTO\nSekolah: ' + r.namaSekolah + '\nKecamatan: ' + r.kecamatan + '\nKategori: ' + r.kategori + '\nStatus: ' + r.status + '\nBerkas: ' + r.files.map(function(f) { return f.name; }).join(', ');
+      downloadTextFile('Arsip_' + r.kategori + '_' + r.namaSekolah.replace(/\s+/g, '_') + '.txt', txt);
+    }
+
+    function exportAllReportsCSV() {
+      exportCSV(getReports(), 'Rekap_Kepengawasan_Taufiq_Sutanto_2026.csv');
+    }
+
+    function exportCategoryCSV(cat) {
+      exportCSV(getReports().filter(function(r) { return r.kategori === cat; }), 'Rekap_' + cat + '_Taufiq_Sutanto_2026.csv');
+    }
+
+    function exportCSV(rows, filename) {
+      var lines = ['ID,Tanggal,Kategori,Kecamatan,Sekolah,Kepala Sekolah,Status,Berkas'];
+      rows.forEach(function(r) {
+        lines.push([r.id, '"' + r.tanggal + '"', r.kategori, '"' + r.kecamatan + '"', '"' + r.namaSekolah + '"', '"' + r.kepalaSekolah + '"', '"' + r.status + '"', '"' + r.files.map(function(f) { return f.name; }).join('; ') + '"'].join(','));
+      });
+      downloadTextFile(filename, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function initDriveSettings() {
+      document.getElementById('gasCodeBlock').textContent = GAS_CODE_TEMPLATE;
+      var saved = '';
+      try { saved = localStorage.getItem('okutimur_gas_url') || ''; } catch (e) {}
+      document.getElementById('gasUrlInput').value = saved;
+      updateDriveBadge(Boolean(saved));
+    }
+
+    function saveGasUrl() {
+      var val = document.getElementById('gasUrlInput').value.trim();
+      try { localStorage.setItem('okutimur_gas_url', val); } catch (e) {}
+      updateDriveBadge(Boolean(val));
+      alert(val ? 'URL Google Drive berhasil disimpan!' : 'Mode Lokal diaktifkan.');
+    }
+
+    function updateDriveBadge(connected) {
+      var large = document.getElementById('driveStatusBadgeLarge');
+      var header = document.getElementById('headerDriveStatus');
+      var dot = document.getElementById('sidebarDriveDot');
+      if (connected) {
+        large.className = 'px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold';
+        large.textContent = 'Status: Terhubung ke Google Drive';
+        header.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Drive Terhubung</span>';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+      } else {
+        large.className = 'px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
+        large.textContent = 'Status: Belum Terhubung (Mode Lokal)';
+        header.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span class="hidden md:inline">Mode Lokal (Atur Drive)</span><span class="md:hidden">Drive</span>';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+      }
+    }
+
+    function copyGasCode() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(GAS_CODE_TEMPLATE);
+        alert('Kode Code.gs berhasil disalin!');
+      }
+    }
+
+    initDriveSettings();
+    filterSchoolDir('ALL');
+    updateSchoolDropdown();
+    refreshAllViews();
+  </script>
+</body>
+</html>
